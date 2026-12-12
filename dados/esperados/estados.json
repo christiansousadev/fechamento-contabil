@@ -1,0 +1,17 @@
+[
+  {
+    "revisao": 1,
+    "estado": "em_pendencia",
+    "diferenca": 2000
+  },
+  {
+    "revisao": 2,
+    "estado": "aguardando_aprovacao",
+    "diferenca": 0
+  },
+  {
+    "revisao": 2,
+    "estado": "fechada",
+    "diferenca": 0
+  }
+]

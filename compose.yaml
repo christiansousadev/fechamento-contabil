@@ -1,0 +1,41 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: demo
+      POSTGRES_PASSWORD: demonstracao-local
+      POSTGRES_DB: portfolio
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U demo -d portfolio"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    volumes:
+      - dados:/var/lib/postgresql/data
+  api:
+    build: .
+    environment:
+      DATABASE_URL: postgresql+psycopg://demo:demonstracao-local@db/portfolio
+    ports: ["127.0.0.1:8014:8000"]
+    depends_on:
+      db:
+        condition: service_healthy
+  n8n:
+    image: n8nio/n8n:2.49.9
+    environment:
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_VERSION_NOTIFICATIONS_ENABLED: "false"
+      N8N_PERSONALIZATION_ENABLED: "false"
+      N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS: "true"
+    volumes:
+      - n8n-dados:/home/node/.n8n
+      - ./workflows/fechamento-mensal.json:/demo/fluxo.json:ro
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        n8n import:workflow --input=/demo/fluxo.json
+        n8n publish:workflow --id=FechamentoDemo01
+        exec n8n start
+volumes:
+  dados:
+  n8n-dados:

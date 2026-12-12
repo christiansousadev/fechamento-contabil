@@ -1,0 +1,60 @@
+{
+  "id": "FechamentoDemo01",
+  "name": "Fechamento mensal da demonstração",
+  "active": false,
+  "nodes": [
+    {
+      "id": "Entrada local",
+      "name": "Entrada local",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "fechamento-demo",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "webhookId": "FechamentoDemo01-entrada"
+    },
+    {
+      "id": "Aplicar etapa",
+      "name": "Aplicar etapa",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://api:8000/interno/etapa",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.body }}",
+        "options": {
+          "timeout": 10000
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Entrada local": {
+      "main": [
+        [
+          {
+            "node": "Aplicar etapa",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
